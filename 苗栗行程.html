@@ -1,0 +1,187 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>苗栗三日遊行程表</title>
+  
+  <!-- 引入 Tailwind CSS 幫網頁上色 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Lucide 圖示庫 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 pb-12 min-h-screen">
+
+  <!-- 網頁標頭 -->
+  <header class="bg-gradient-to-br from-teal-500 to-emerald-600 text-white pt-12 pb-6 px-4 shadow-md">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-bold tracking-wider mb-2">苗栗三日遊</h1>
+        <p class="text-teal-100 flex items-center text-sm font-medium">
+          <i data-lucide="calendar" class="w-4 h-4 mr-1.5"></i>
+          4/30 (四) - 5/2 (六)
+        </p>
+      </div>
+      <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm shadow-inner">
+        <i data-lucide="camera" class="w-8 h-8 text-white"></i>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 -mt-4">
+    <!-- 日期切換按鈕區 -->
+    <div id="tabs-container" class="bg-white rounded-xl shadow-sm flex overflow-hidden mb-6 border border-slate-100">
+      <!-- 這裡會由 JavaScript 自動生成按鈕 -->
+    </div>
+
+    <!-- 行程時間軸區 -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 md:p-6">
+      <div id="timeline-container" class="relative border-l-2 border-slate-100 ml-4 md:ml-6 space-y-8">
+        <!-- 這裡會由 JavaScript 自動生成行程卡片 -->
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 行程資料 (已包含最新修改：夜市王爭霸戰、回程)
+    const tripData = [
+      {
+        id: 0,
+        date: '4/30 (四)',
+        dayTitle: '第一天',
+        events: [
+          { time: '09:00', endTime: '10:00', title: '早餐自理', type: 'meal', desc: '出發前先填飽肚子，準備展開美好的旅程！', map: null },
+          { time: '10:00', endTime: '11:00', title: '南下苗栗', type: 'travel', desc: '快樂出航，國道風光，車上可以先補個眠或聽音樂。', map: null },
+          { time: '11:00', endTime: '13:00', title: '三灣鄉落羽松莊園', type: 'attraction', desc: '欣賞浪漫的水上落羽松秘境，湖光山色倒影交織，是拍照打卡的絕佳好去處。', map: 'https://www.google.com/maps/search/?api=1&query=三灣鄉落羽松莊園' },
+          { time: '13:00', endTime: '15:00', title: '南庄老街桂花巷', type: 'meal', desc: '漫步古色古香的老街窄巷，一定要品嚐有名的桂花冰鎮湯圓、手工麵條等客家小吃。', map: 'https://www.google.com/maps/search/?api=1&query=南庄老街桂花巷' },
+          { time: '15:00', endTime: '17:00', title: '劍潭古道', type: 'attraction', desc: '輕鬆好走的自然健行步道，沿途綠意盎然，享受滿滿的森林芬多精與開闊視野。', map: 'https://www.google.com/maps/search/?api=1&query=苗栗劍潭古道' },
+          { time: '17:00', endTime: '18:00', title: '英才觀光夜市', type: 'meal', desc: '苗栗市區最熱鬧的夜市！在這裡大買特買各種在地特色美食與人氣小吃，為晚上的爭霸戰做準備。', map: 'https://www.google.com/maps/search/?api=1&query=苗栗市英才觀光夜市' },
+          { time: '18:30', endTime: '', title: '回民宿：第三屆夜市王爭霸戰', type: 'home', desc: '帶著滿滿的戰利品回到溫馨民宿，準備展開激烈的『第三屆夜市王爭霸戰』！大家盡情享用美食與歡樂時光。', map: null },
+        ]
+      },
+      {
+        id: 1,
+        date: '5/1 (五)',
+        dayTitle: '第二天',
+        events: [
+          { time: '09:00', endTime: '10:00', title: '銅鑼小籠湯包', type: 'meal', desc: '在地人強力推薦的排隊銅板美食，現包現蒸，皮薄餡多且湯汁滿溢！', map: 'https://www.google.com/maps/search/?api=1&query=銅鑼小籠湯包' },
+          { time: '11:00', endTime: '13:00', title: '雅聞香草植物工廠', type: 'attraction', desc: '超美的香草植物園區，有充滿異國風情的玫瑰花園和多肉植物，適合散步放鬆拍照。', map: 'https://www.google.com/maps/search/?api=1&query=雅聞香草植物工廠' },
+          { time: '13:00', endTime: '15:00', title: '三義土雞城', type: 'meal', desc: '午餐享用道地客家料理與肉質Q彈的放山土雞，為下午的行程補充體力。', map: 'https://www.google.com/maps/search/?api=1&query=三義土雞城' },
+          { time: '15:00', endTime: '16:00', title: '鴨箱寶', type: 'attraction', desc: '體驗有趣的木雕彩繪 DIY，可以發揮創意，畫一隻專屬於自己的木雕鴨鴨帶回家紀念。', map: 'https://www.google.com/maps/search/?api=1&query=三義鴨箱寶' },
+          { time: '16:00', endTime: '17:00', title: '鹿角 café', type: 'meal', desc: '隱身在綠意盆栽中的秘境咖啡廳，喝杯下午茶，享受午後的悠閒時光。', map: 'https://www.google.com/maps/search/?api=1&query=三義鹿角cafe' },
+          { time: '17:00', endTime: '18:00', title: '採買 (三義廣盛店)', type: 'shopping', desc: '前往全聯福利中心大採購！準備晚上烤肉的豐富食材、零食和飲料。', map: 'https://www.google.com/maps/search/?api=1&query=全聯福利中心+三義廣盛店' },
+          { time: '18:00', endTime: '20:00', title: '民宿烤肉', type: 'home', desc: '回到溫馨的民宿，大家一起生火烤肉、小酌聊天，享受超 Chill 的夜晚。', map: null },
+        ]
+      },
+      {
+        id: 2,
+        date: '5/2 (六)',
+        dayTitle: '第三天',
+        events: [
+          { time: '09:00', endTime: '10:00', title: '早餐吃昨天採買的', type: 'meal', desc: '睡到自然醒，悠閒享用昨天在全聯買好的愛心早餐。', map: null },
+          { time: '11:00', endTime: '13:00', title: '舊山線鐵道自行車', type: 'attraction', desc: '騎乘超人氣的鐵道自行車！沿途欣賞壯觀的龍騰斷橋古蹟與迷人的舊山線鐵道風光。', map: 'https://www.google.com/maps/search/?api=1&query=舊山線鐵道自行車+龍騰斷橋' },
+          { time: '13:00', endTime: '15:00', title: '鍾鼎山林', type: 'meal', desc: '視野極佳的景觀餐廳，可以俯瞰美麗山景，一邊享用午餐（招牌客家米食或季節限定料理）。', map: 'https://www.google.com/maps/search/?api=1&query=鍾鼎山林' },
+          { time: '15:00', endTime: '17:00', title: '啤酒工廠', type: 'attraction', desc: '竹南啤酒廠，參觀巨大的啤酒裝置藝術，還能品嚐新鮮啤酒與好吃的紅麴香腸。', map: 'https://www.google.com/maps/search/?api=1&query=竹南啤酒廠' },
+          { time: '17:00', endTime: '18:00', title: '崎頂子母隧道', type: 'attraction', desc: '走入彷彿電影《神隱少女》場景般的斑駁古隧道，順便欣賞美麗的西海岸夕陽。', map: 'https://www.google.com/maps/search/?api=1&query=崎頂子母隧道' },
+          { time: '18:00', endTime: '19:30', title: '馬來時光', type: 'meal', desc: '晚餐換換口味！品嚐道地濃郁的馬來西亞風味料理，為這趟旅程劃下完美的句點。', map: 'https://www.google.com/maps/search/?api=1&query=馬來時光' },
+          { time: '19:30', endTime: '', title: '回程', type: 'travel', desc: '帶著滿滿的美好回憶與伴手禮，快樂賦歸，平安返回溫暖的家！', map: null },
+        ]
+      }
+    ];
+
+    // 根據行程類型取得對應的顏色與圖示
+    const getTypeStyles = (type) => {
+      switch (type) {
+        case 'meal': return { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-200', icon: 'utensils' };
+        case 'attraction': return { bg: 'bg-teal-100', text: 'text-teal-700', border: 'border-teal-200', icon: 'camera' };
+        case 'travel': return { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-200', icon: 'car' };
+        case 'shopping': return { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-200', icon: 'shopping-bag' };
+        case 'home': return { bg: 'bg-rose-100', text: 'text-rose-700', border: 'border-rose-200', icon: 'home' };
+        default: return { bg: 'bg-gray-100', text: 'text-gray-700', border: 'border-gray-200', icon: 'map-pin' };
+      }
+    };
+
+    let activeTab = 0;
+
+    // 渲染上方日期按鈕
+    function renderTabs() {
+      const container = document.getElementById('tabs-container');
+      container.innerHTML = tripData.map(day => `
+        <button
+          onclick="setActiveTab(${day.id})"
+          class="flex-1 py-3 text-center transition-colors duration-200 flex flex-col items-center ${
+            activeTab === day.id 
+              ? 'bg-teal-50 text-teal-700 font-bold border-b-2 border-teal-500' 
+              : 'text-slate-500 hover:bg-slate-50 font-medium'
+          }"
+        >
+          <span class="text-xs opacity-80 mb-0.5">${day.dayTitle}</span>
+          <span class="text-sm">${day.date}</span>
+        </button>
+      `).join('');
+    }
+
+    // 渲染下方時間軸
+    function renderTimeline() {
+      const container = document.getElementById('timeline-container');
+      const day = tripData[activeTab];
+      
+      const timelineHTML = day.events.map((event, index) => {
+        const styles = getTypeStyles(event.type);
+        const timeDisplay = event.endTime ? `${event.time} - ${event.endTime}` : event.time;
+        
+        const mapButton = event.map ? `
+          <a href="${event.map}" target="_blank" rel="noopener noreferrer"
+             class="mt-2 sm:mt-0 inline-flex items-center self-start text-xs font-semibold bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg hover:bg-slate-50 hover:text-blue-600 transition-colors shadow-sm">
+            <i data-lucide="navigation" class="w-3 h-3 mr-1.5"></i> 開啟地圖
+          </a>
+        ` : '';
+
+        return `
+          <div class="relative pl-6 md:pl-8">
+            <div class="absolute -left-[17px] top-1 w-8 h-8 rounded-full flex items-center justify-center border-4 border-white ${styles.bg} ${styles.text} shadow-sm z-10">
+              <i data-lucide="${styles.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="rounded-xl border p-4 ${styles.bg} bg-opacity-30 ${styles.border} transition-all hover:shadow-md">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-2">
+                <div>
+                  <div class="flex items-center text-xs font-semibold text-slate-500 mb-1">
+                    <i data-lucide="clock" class="w-3 h-3 mr-1"></i> ${timeDisplay}
+                  </div>
+                  <h3 class="text-lg font-bold mb-1 ${styles.text}">${event.title}</h3>
+                </div>
+                ${mapButton}
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">${event.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 加上一天結束的小圓點
+      const endMarker = `
+        <div class="relative pl-6 md:pl-8 pt-2">
+           <div class="absolute -left-[9px] top-3 w-4 h-4 rounded-full bg-slate-200 border-4 border-white z-10"></div>
+           <p class="text-sm font-medium text-slate-400 italic">Day ${activeTab + 1} 結束</p>
+        </div>
+      `;
+
+      container.innerHTML = timelineHTML + endMarker;
+      
+      // 重新渲染 Lucide 圖示
+      lucide.createIcons();
+    }
+
+    // 切換日期的觸發函數
+    function setActiveTab(id) {
+      activeTab = id;
+      renderTabs();
+      renderTimeline();
+    }
+
+    // 初始化網頁
+    renderTabs();
+    renderTimeline();
+  </script>
+</body>
+</html>
